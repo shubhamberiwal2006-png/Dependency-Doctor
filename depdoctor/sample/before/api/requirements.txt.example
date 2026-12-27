@@ -1,0 +1,4 @@
+aurora-render==1.5.2
+pixel-cache==3.2.0
+northwind-tools>=1.0
+quartz-utils==2.1.0

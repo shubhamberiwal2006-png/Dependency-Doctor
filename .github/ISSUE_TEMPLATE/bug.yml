@@ -1,0 +1,22 @@
+name: Incorrect finding or missing package
+description: Include a synthetic example without confidential data.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Dependency Doctor and Python versions
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal manifest and command
+      description: Use artificial names and remove secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true

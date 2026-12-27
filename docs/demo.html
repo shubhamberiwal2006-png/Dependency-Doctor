@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Dependency Doctor · Review</title>
+    <style>
+      :root {
+        --ink: #152c32;
+        --muted: #5a7075;
+        --line: #dce6e5;
+        --teal: #006e64;
+        --bg: #f4f7f7;
+        --paper: #fff;
+        --wash: #e5f5f1;
+        --high: #c64638;
+        --medium: #b46d0a;
+        --low: #4e75bc;
+        --hbg: #fff0eb;
+        --mbg: #fff6dc;
+        --lbg: #edf3ff;
+        --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font:
+          14px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button,
+      select,
+      input {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+      }
+      input {
+        cursor: text;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--teal);
+      }
+      :focus-visible {
+        outline: 3px solid #0aa99b;
+        outline-offset: 2px;
+      }
+      a {
+        color: var(--teal);
+        font-weight: 600;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid var(--line);
+      }
+      .wrap {
+        width: min(1232px, 92%);
+        margin: auto;
+      }
+      .flex,
+      .head,
+      .brand,
+      .buttons,
+      .tag,
+      .tools,
+      .tabs,
+      .tab,
+      .pair,
+      .key,
+      .crumb,
+      .legend,
+      .metric,
+      .sectionTitle {
+        display: flex;
+        align-items: center;
+      }
+      .head,
+      .sectionTitle {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .head {
+        min-height: 74px;
+      }
+      .brand {
+        font-size: 18px;
+        letter-spacing: -0.6px;
+        font-weight: 720;
+        gap: 12px;
+      }
+      .logo {
+        background: var(--teal);
+        border-radius: 11px;
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+      }
+      .buttons {
+        gap: 18px;
+      }
+      .tag {
+        gap: 7px;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .dot {
+        display: inline-block;
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .tag .dot {
+        color: #159687;
+      }
+      .export {
+        background: #103c39;
+        color: white;
+        padding: 10px 15px;
+        font-size: 13px;
+        font-weight: 600;
+        gap: 9px;
+        border: 0;
+      }
+      .export:hover {
+        background: #00695e;
+      }
+      section.intro {
+        margin: 34px 0 23px;
+      }
+      .crumb {
+        gap: 9px;
+        color: var(--muted);
+        margin-bottom: 8px;
+        font: 13px var(--mono);
+        overflow-wrap: anywhere;
+      }
+      .icon {
+        flex: none;
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      h1 {
+        font-size: clamp(26px, 3.2vw, 36px);
+        line-height: 1.22;
+        font-weight: 680;
+        letter-spacing: -1.35px;
+      }
+      #stamp {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        box-shadow: 0 2px 3px #142e3403;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: 1.65fr 1fr 1fr 1fr;
+        padding: 23px 0;
+      }
+      .metric {
+        gap: 18px;
+        padding: 0 30px;
+        position: relative;
+        min-width: 0;
+      }
+      .metric + .metric {
+        border-left: 1px solid var(--line);
+      }
+      .num {
+        font-size: 31px;
+        letter-spacing: -1.15px;
+        line-height: 1.18;
+        font-weight: 660;
+        display: block;
+        font-variant-numeric: tabular-nums;
+        margin: 4px 0;
+      }
+      .label {
+        color: #465c62;
+        font-weight: 550;
+        font-size: 13px;
+      }
+      .sub,
+      .legend,
+      footer,
+      small,
+      .meta {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .legend {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .legend span {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        white-space: nowrap;
+      }
+      .high {
+        color: var(--high);
+      }
+      .medium {
+        color: var(--medium);
+      }
+      .low {
+        color: var(--low);
+      }
+      #ring {
+        width: 74px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        flex: none;
+        position: relative;
+      }
+      #ring:after {
+        content: "";
+        width: 76%;
+        height: 76%;
+        border-radius: 50%;
+        background: var(--paper);
+        position: absolute;
+      }
+      #ring .icon {
+        z-index: 1;
+        width: 29px;
+        height: 29px;
+        color: #445f64;
+      }
+      .metric > .icon {
+        position: absolute;
+        right: 24px;
+        top: 0;
+        color: #82989a;
+        width: 19px;
+        height: 19px;
+      }
+      .tabs {
+        gap: 30px;
+        margin: 26px 0 21px;
+        border-bottom: 1px solid #d5e1df;
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+      .tab {
+        border: 0;
+        border-radius: 0;
+        border-bottom: 3px solid transparent;
+        padding: 11px 0 15px;
+        background: none;
+        font-weight: 600;
+        color: var(--muted);
+        gap: 9px;
+        white-space: nowrap;
+      }
+      .tab.active {
+        color: var(--teal);
+        border-bottom-color: var(--teal);
+      }
+      .badge {
+        font-size: 12px;
+        min-width: 22px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: #e6ecec;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .active .badge {
+        color: var(--teal);
+        background: #d3eee8;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1.92fr) minmax(320px, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      #browser {
+        overflow: hidden;
+      }
+      .tools {
+        gap: 9px;
+        padding: 16px;
+        flex-wrap: wrap;
+      }
+      .search {
+        position: relative;
+        flex: 1;
+        min-width: 148px;
+      }
+      .search svg {
+        position: absolute;
+        left: 12px;
+        top: 11px;
+        color: #769093;
+      }
+      input,
+      select {
+        height: 39px;
+        font-size: 13px;
+      }
+      input {
+        width: 100%;
+        padding: 0 10px 0 38px;
+      }
+      input::placeholder {
+        color: #71868a;
+      }
+      select {
+        padding: 0 8px;
+      }
+      .cols,
+      .item {
+        display: grid;
+        grid-template-columns: minmax(110px, 0.95fr) minmax(130px, 1.2fr) 90px 15px;
+        gap: 16px;
+        align-items: center;
+        padding: 13px 20px;
+        width: 100%;
+        text-align: left;
+      }
+      .cols {
+        font-size: 12px;
+        font-weight: 600;
+        background: #f8fafb;
+        color: var(--muted);
+        padding-block: 10px;
+        border-top: 1px solid var(--line);
+      }
+      .item {
+        border: 0;
+        border-top: 1px solid #e6ecec;
+        border-radius: 0;
+        min-height: 74px;
+        font-size: 13px;
+        position: relative;
+      }
+      .item:hover {
+        background: #f5faf9;
+        border-color: #e6ecec;
+      }
+      .item[aria-pressed="true"] {
+        background: #edf9f6;
+        box-shadow: inset 3px 0 var(--teal);
+      }
+      .item .icon {
+        color: #8ba09f;
+        width: 15px;
+      }
+      .item[aria-pressed="true"] .icon {
+        color: var(--teal);
+      }
+      .name {
+        font-weight: 650;
+        font-size: 14px;
+        display: block;
+        letter-spacing: -0.25px;
+      }
+      .meta {
+        display: block;
+        margin-top: 2px;
+      }
+      .item span,
+      .crumb,
+      #details,
+      .warning {
+        overflow-wrap: anywhere;
+      }
+      .item .mono {
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .name + .meta {
+        display: flex;
+        gap: 7px;
+        align-items: baseline;
+        flex-wrap: wrap;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        justify-self: start;
+        gap: 6px;
+        font-size: 12px;
+        line-height: 1.45;
+        font-weight: 600;
+        border-radius: 6px;
+        padding: 4px 8px;
+        color: #3f6366;
+        background: #eff4f5;
+        text-transform: capitalize;
+      }
+      .pill.high {
+        background: var(--hbg);
+        color: #b43b2c;
+      }
+      .pill.medium {
+        background: var(--mbg);
+        color: #905504;
+      }
+      .pill.low {
+        background: var(--lbg);
+        color: #385ea6;
+      }
+      .pill .dot {
+        width: 6px;
+        height: 6px;
+      }
+      #count {
+        padding: 12px 20px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #details {
+        padding: 23px 24px;
+        position: sticky;
+        top: 14px;
+      }
+      #details h2 {
+        font-size: 22px;
+        letter-spacing: -0.7px;
+        margin: 14px 0 2px;
+        line-height: 1.32;
+      }
+      #details h3 {
+        font-size: 14px;
+        line-height: 1.45;
+        margin-bottom: 6px;
+      }
+      #details p {
+        line-height: 1.62;
+        font-size: 13px;
+        color: #496167;
+      }
+      #details a {
+        display: inline-block;
+        margin-top: 13px;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 20px 0;
+      }
+      .key {
+        justify-content: space-between;
+        gap: 18px;
+        font-size: 13px;
+        align-items: baseline;
+        margin: 10px 0;
+      }
+      .key > span {
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .key b {
+        text-align: right;
+        font: 12px/1.6 var(--mono);
+        min-width: 0;
+      }
+      .next {
+        padding: 16px;
+        background: #edf8f5;
+        border: 1px solid #d1ebe4;
+        border-radius: 10px;
+        margin-top: 18px;
+      }
+      .next h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--teal);
+      }
+      #details .next p {
+        color: #29554f;
+      }
+      #details .path {
+        font: 12px/1.9 var(--mono);
+        margin: 6px 0 0;
+      }
+      .mini {
+        font: 11px var(--mono);
+        color: var(--muted);
+        letter-spacing: 0.3px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .empty {
+        padding: 38px 22px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .empty button {
+        display: block;
+        margin: 13px auto 0;
+        padding: 7px 12px;
+      }
+      .warning,
+      details {
+        margin: 15px 0;
+        border-radius: 10px;
+        border: 1px solid #e2e8e6;
+        padding: 13px 17px;
+        background: white;
+        overflow-wrap: anywhere;
+      }
+      .warning {
+        background: var(--hbg);
+        color: #963927;
+        border-color: #facdc4;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      li {
+        margin: 7px 0;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 22px;
+        padding: 19px 0 32px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 1100px) {
+        .metric {
+          padding: 0 18px;
+          gap: 12px;
+        }
+        .metric > .icon {
+          display: none;
+        }
+        #ring {
+          width: 55px;
+        }
+        .cols,
+        .item {
+          gap: 10px;
+          padding-inline: 15px;
+        }
+        #details {
+          padding: 19px;
+        }
+        .workspace {
+          gap: 14px;
+        }
+        .legend {
+          gap: 7px;
+        }
+      }
+      @media (max-width: 910px) {
+        .metrics {
+          grid-template-columns: 1.5fr 1fr;
+        }
+        .metric:nth-child(3) {
+          border-left: none;
+        }
+        .metrics {
+          row-gap: 21px;
+        }
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        #details {
+          position: static;
+        }
+        .tabs {
+          gap: 20px;
+        }
+        .metric {
+          padding: 0 22px;
+        }
+        .tools {
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 600px) {
+        .wrap {
+          width: 92%;
+        }
+        .brand {
+          font-size: 16px;
+          gap: 8px;
+        }
+        .logo {
+          width: 30px;
+          height: 30px;
+        }
+        .buttons {
+          gap: 8px;
+        }
+        .export {
+          padding: 10px 12px;
+          font-size: 12px;
+        }
+        .tag,
+        #stamp {
+          display: none;
+        }
+        .head {
+          min-height: 62px;
+        }
+        .intro {
+          margin: 23px 0 16px !important;
+        }
+        .metric {
+          padding: 0 13px;
+        }
+        .metrics {
+          grid-template-columns: 1.25fr 1fr;
+          padding: 17px 0;
+        }
+        .num {
+          font-size: 26px;
+        }
+        .label {
+          font-size: 12px;
+        }
+        .legend {
+          font-size: 11px;
+          gap: 5px;
+        }
+        .legend .dot {
+          width: 5px;
+          height: 5px;
+        }
+        #ring {
+          display: none;
+        }
+        .workspace {
+          display: block;
+        }
+        #details {
+          margin-top: 16px;
+          scroll-margin: 10px;
+        }
+        .tools {
+          padding: 12px;
+          gap: 7px;
+        }
+        .search {
+          flex-basis: 100%;
+        }
+        select {
+          flex: 1;
+          min-width: 0;
+        }
+        .tabs {
+          margin: 14px 0;
+        }
+        .tab {
+          font-size: 13px;
+        }
+        .cols,
+        .item {
+          grid-template-columns: minmax(110px, 1fr) auto 13px;
+          gap: 6px 10px;
+        }
+        .item {
+          padding: 14px;
+        }
+        .item > span:nth-child(2) {
+          grid-row: 2;
+          grid-column: 1/-1;
+          color: var(--muted);
+          font-size: 12px;
+        }
+        .item > span:nth-child(2) .meta {
+          display: none;
+        }
+        .cols > span:nth-child(2) {
+          display: none;
+        }
+        .cols {
+          display: none;
+        }
+        .pill {
+          font-size: 11px;
+        }
+        .sub {
+          font-size: 11px;
+        }
+        footer {
+          display: block;
+        }
+        footer span {
+          display: block;
+          margin-top: 6px;
+        }
+        #details h2 {
+          font-size: 19px;
+        }
+        .mini {
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 600px) {
+        .tabs {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0 12px;
+          border: none;
+        }
+        .tab {
+          padding: 10px 2px;
+          justify-content: space-between;
+          border-bottom: 2px solid var(--line);
+        }
+        .tools select {
+          font-size: 12px;
+          padding: 0 4px;
+        }
+        #state {
+          flex-basis: 100%;
+        }
+      }
+      @media print {
+        .tools,
+        .buttons,
+        .tabs,
+        .item > svg {
+          display: none;
+        }
+        .workspace {
+          display: block;
+        }
+        #details {
+          position: static;
+          margin-top: 15px;
+        }
+        .card {
+          break-inside: avoid;
+        }
+        body {
+          background: white;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap head">
+        <div class="brand">
+          <span class="logo"
+            ><svg
+              width="25"
+              height="25"
+              viewBox="0 0 26 26"
+              fill="none"
+              stroke="white"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              stroke-width="2.4"
+            >
+              <path d="M2 14h5l3-9 5 16 3-10 2 3h4" /></svg></span
+          >Dependency Doctor
+        </div>
+        <div class="buttons">
+          <span class="tag"><i class="dot"></i><span id="mode"></span></span
+          ><button class="export flex" id="export">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+            >Export JSON
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div class="crumb">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg
+          ><span id="project"></span>
+        </div>
+        <div class="sectionTitle">
+          <h1>Dependency review</h1>
+          <span id="stamp"></span>
+        </div>
+      </section>
+      <div id="warn"></div>
+      <section class="metrics card" aria-label="Summary">
+        <div class="metric">
+          <div id="ring">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="m12 3 8 3v6q0 6-8 10-8-4-8-10V6zM12 8v5m0 3v.1" />
+            </svg>
+          </div>
+          <div>
+            <span class="label">Findings</span><b class="num" id="total"></b>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+        <div class="metric">
+          <div>
+            <span class="label">Package entries</span><b class="num" id="packages"></b>
+            <div class="sub" id="sources"></div>
+          </div>
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M8 5l8 5" />
+          </svg>
+        </div>
+        <div class="metric">
+          <div>
+            <span class="label" id="changeLabel"></span><b class="num" id="changed"></b>
+            <div class="sub" id="changeNote"></div>
+          </div>
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M5 17V6h4m-7 8 3 3 3-3m11-7v11h-4m1-8 3-3 3 3" />
+          </svg>
+        </div>
+        <div class="metric">
+          <div>
+            <span class="label" id="finalLabel"></span><b class="num" id="finalNum"></b>
+            <div class="sub" id="finalNote"></div>
+          </div>
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M3 4v16m0-15c6-4 12 4 18 0v10c-6 4-12-4-18 0" />
+          </svg>
+        </div>
+      </section>
+      <nav class="tabs" id="tabs" aria-label="Report views"></nav>
+      <div class="workspace">
+        <div id="browser" class="card">
+          <div class="tools">
+            <div class="search">
+              <svg class="icon" viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" /></svg
+              ><input
+                id="query"
+                type="search"
+                placeholder="Search packages or files"
+                aria-label="Search packages or files"
+              />
+            </div>
+            <select id="eco" aria-label="Ecosystem">
+              <option value="">Ecosystem</option>
+            </select>
+            <select id="level" aria-label="Priority">
+              <option value="">All priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="state" aria-label="Finding status">
+              <option value="">All statuses</option>
+              <option value="new">New</option>
+              <option value="existing">Existing</option>
+            </select>
+          </div>
+          <div id="columns" class="cols"></div>
+          <div id="rows"></div>
+          <div id="count" aria-live="polite"></div>
+        </div>
+        <aside class="card" id="details" aria-live="polite" tabindex="-1"></aside>
+      </div>
+      <div id="notes"></div>
+      <footer><span id="coverage"></span><span>Dependency Doctor · v0.1.0</span></footer>
+    </main>
+    <script type="application/json" id="report">
+      {"schema":1,"project":"orbit-shop","base":"before","compared":true,"generated":"2026-12-27T08:44:37+00:00","mode":"demo","files":["api/requirements.txt","web/package-lock.json","web/package.json"],"checked":10,"exact":10,"packages":[{"ecosystem":"npm","name":"atlas-css","version":"2.2.2","source":"web/package-lock.json","line":0,"scope":"direct","chain":["atlas-css"],"spec":"^2.2.0","slot":"node_modules/atlas-css"},{"ecosystem":"PyPI","name":"aurora-render","version":"1.6.0","source":"api/requirements.txt","line":1,"scope":"declared","chain":[],"spec":"==1.6.0","slot":"requirements|"},{"ecosystem":"npm","name":"luna-icons","version":"1.1.5","source":"web/package-lock.json","line":0,"scope":"direct","chain":["luna-icons"],"spec":"^2.0.0","slot":"node_modules/luna-icons"},{"ecosystem":"PyPI","name":"northwind-tools","version":"1.4.0","source":"api/requirements.txt","line":3,"scope":"declared","chain":[],"spec":"==1.4.0","slot":"requirements|"},{"ecosystem":"npm","name":"nova-ui","version":"3.1.5","source":"web/package-lock.json","line":0,"scope":"direct","chain":["nova-ui"],"spec":"^3.1.0","slot":"node_modules/nova-ui"},{"ecosystem":"PyPI","name":"pixel-cache","version":"3.2.0","source":"api/requirements.txt","line":2,"scope":"declared","chain":[],"spec":"==3.2.0","slot":"requirements|"},{"ecosystem":"npm","name":"prism-tokens","version":"1.2.4","source":"web/package-lock.json","line":0,"scope":"transitive","chain":["nova-ui","prism-tokens"],"spec":"","slot":"node_modules/prism-tokens"},{"ecosystem":"PyPI","name":"quartz-utils","version":"3.0.0","source":"api/requirements.txt","line":4,"scope":"declared","chain":[],"spec":"==3.0.0","slot":"requirements|"},{"ecosystem":"npm","name":"ripple-core","version":"2.0.1","source":"web/package-lock.json","line":0,"scope":"transitive","chain":["nova-ui","prism-tokens","ripple-core"],"spec":"","slot":"node_modules/ripple-core"},{"ecosystem":"npm","name":"tinyscale","version":"1.4.2","source":"web/package-lock.json","line":0,"scope":"transitive","chain":["atlas-css","tinyscale"],"spec":"","slot":"node_modules/tinyscale"},{"ecosystem":"PyPI","name":"trail-mail","version":"","source":"api/requirements.txt","line":5,"scope":"declared","chain":[],"spec":">=2.0","slot":"requirements|"}],"findings":[{"ecosystem":"PyPI","name":"aurora-render","version":"1.6.0","source":"api/requirements.txt","line":1,"scope":"declared","chain":[],"spec":"==1.6.0","slot":"requirements|","rule":"ADVISORY","level":"high","title":"Sample advisory","detail":"Illustrative advisory DEMO-001 (high). The renderer needs a maintenance update. Upstream fixed versions above this version: 1.6.2.","action":"Check compatibility, regenerate the lock, rerun the advisory scan and run your tests.","advisory":"DEMO-001","aliases":[],"fixes":["1.6.2"],"url":"","state":"new"},{"ecosystem":"npm","name":"luna-icons","version":"1.1.5","source":"web/package-lock.json","line":0,"scope":"direct","chain":["luna-icons"],"spec":"^2.0.0","slot":"node_modules/luna-icons","rule":"NPM_DRIFT","level":"high","title":"Lockfile disagrees with manifest","detail":"web/package.json requires ^2.0.0, but the lock resolves to 1.1.5.","action":"Review the declared range, rebuild the lock with npm install --package-lock-only --ignore-scripts and test the resulting diff.","state":"new"},{"ecosystem":"PyPI","name":"quartz-utils","version":"3.0.0","source":"api/requirements.txt","line":4,"scope":"declared","chain":[],"spec":"==3.0.0","slot":"requirements|","rule":"MAJOR","level":"medium","title":"Major version changed","detail":"2.1.0 \u2192 3.0.0. A major upgrade may change public APIs.","action":"Read the release notes and run the tests that exercise this dependency.","state":"new"},{"ecosystem":"npm","name":"tinyscale","version":"1.4.2","source":"web/package-lock.json","line":0,"scope":"transitive","chain":["atlas-css","tinyscale"],"spec":"","slot":"node_modules/tinyscale","rule":"DOWNGRADE","level":"medium","title":"Version downgraded","detail":"1.6.1 \u2192 1.4.2. Check that the downgrade is intentional.","action":"Read the release notes and run the tests that exercise this dependency.","state":"new"},{"ecosystem":"npm","name":"ripple-core","version":"2.0.1","source":"web/package-lock.json","line":0,"scope":"transitive","chain":["nova-ui","prism-tokens","ripple-core"],"spec":"","slot":"node_modules/ripple-core","rule":"ADVISORY","level":"medium","title":"Sample advisory","detail":"Illustrative advisory DEMO-002 (moderate). A nested dependency is affected by an illustrative advisory. Upstream fixed versions above this version: 2.0.4.","action":"Review nova-ui first. Check compatibility, regenerate the lock, rerun the advisory scan and run your tests.","advisory":"DEMO-002","aliases":[],"fixes":["2.0.4"],"url":"","state":"existing"},{"ecosystem":"PyPI","name":"trail-mail","version":"","source":"api/requirements.txt","line":5,"scope":"declared","chain":[],"spec":">=2.0","slot":"requirements|","rule":"PY_FLOAT","level":"low","title":"No exact version","detail":"The installed version can vary between environments.","action":"Compile a pinned requirements file for deployment. Keep library ranges in pyproject.toml.","state":"new"}],"changes":[{"source":"api/requirements.txt","ecosystem":"PyPI","name":"aurora-render","slot":"requirements|","old":"1.5.2","new":"1.6.0","kind":"minor"},{"source":"api/requirements.txt","ecosystem":"PyPI","name":"northwind-tools","slot":"requirements|","old":">=1.0","new":"1.4.0","kind":"changed"},{"source":"api/requirements.txt","ecosystem":"PyPI","name":"quartz-utils","slot":"requirements|","old":"2.1.0","new":"3.0.0","kind":"major"},{"source":"api/requirements.txt","ecosystem":"PyPI","name":"trail-mail","slot":"requirements|","old":"","new":">=2.0","kind":"added"},{"source":"web/package-lock.json","ecosystem":"npm","name":"nova-ui","slot":"node_modules/nova-ui","old":"3.1.2","new":"3.1.5","kind":"patch"},{"source":"web/package-lock.json","ecosystem":"npm","name":"tinyscale","slot":"node_modules/tinyscale","old":"1.6.1","new":"1.4.2","kind":"downgrade"}],"absent":[{"ecosystem":"PyPI","name":"northwind-tools","version":"","source":"api/requirements.txt","line":3,"scope":"declared","chain":[],"spec":">=1.0","slot":"requirements|","rule":"PY_FLOAT","level":"low","title":"No exact version","detail":"The installed version can vary between environments.","action":"Compile a pinned requirements file for deployment. Keep library ranges in pyproject.toml."}],"errors":[],"notes":[]}
+    </script>
+    <script>
+      "use strict";
+      const D = JSON.parse(document.getElementById("report").textContent),
+        $ = (id) => document.getElementById(id);
+      const el = (tag, cls = "", value = "") => {
+        const node = document.createElement(tag);
+        node.className = cls;
+        node.textContent = String(value);
+        return node;
+      };
+      function icon(path) {
+        const ns = "http://www.w3.org/2000/svg",
+          s = document.createElementNS(ns, "svg"),
+          p = document.createElementNS(ns, "path");
+        s.setAttribute("class", "icon");
+        s.setAttribute("viewBox", "0 0 24 24");
+        p.setAttribute("d", path);
+        s.append(p);
+        return s;
+      }
+      const text = (id, value) => {
+        $(id).textContent = value;
+      };
+      const modes = {
+        demo: "Demo data",
+        online: "OSV lookup",
+        offline: "Offline scan",
+        incomplete: "Incomplete lookup",
+      };
+      text("mode", modes[D.mode]);
+      text(
+        "project",
+        D.project +
+          (D.mode === "demo" ? "  /  Demo comparison" : D.compared ? "  /  compared with " + D.base : ""),
+      );
+      text(
+        "stamp",
+        new Date(D.generated).toLocaleString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "UTC",
+        }) + " UTC",
+      );
+      document.title = D.project + " · Dependency Doctor";
+      D.errors.forEach((e) => $("warn").append(el("div", "warning", e)));
+      const N = D.findings.length,
+        counts = ["high", "medium", "low"].map((l) => D.findings.filter((f) => f.level === l).length);
+      text("total", N);
+      text("packages", D.packages.length);
+      text("sources", D.files.length + " manifest" + (D.files.length === 1 ? "" : "s"));
+      const a = (counts[0] * 100) / (N || 1),
+        b = a + (counts[1] * 100) / (N || 1);
+      $("ring").style.background = N
+        ? "conic-gradient(#d45141 0 " + a + "%,#efac3c " + a + "% " + b + "%,#648ad1 " + b + "% 100%)"
+        : "#d6ebe6";
+      ["High", "Medium", "Low"].forEach((l, i) => {
+        let t = el("span", "", counts[i] + " " + l);
+        t.prepend(el("i", "dot " + l.toLowerCase()));
+        $("legend").append(t);
+      });
+      const nNew = D.findings.filter((f) => f.state === "new").length;
+      text("changeLabel", D.compared ? "Changes" : "Exact versions");
+      text("changed", D.compared ? D.changes.length : D.exact);
+      const majors = D.changes.filter((x) => x.kind === "major").length;
+      text(
+        "changeNote",
+        D.compared ? majors + " major upgrade" + (majors === 1 ? "" : "s") : "Unique package versions",
+      );
+      text("finalLabel", D.compared ? "New findings" : "Advisory checks");
+      text("finalNum", D.compared ? nNew : D.checked);
+      text("finalNote", D.compared ? D.absent.length + " no longer seen" : modes[D.mode]);
+      text(
+        "coverage",
+        D.mode === "demo"
+          ? "Illustrative report with fictional packages and advisories."
+          : D.mode === "online"
+            ? "OSV checked " + D.checked + " unique exact versions. Ranges are excluded."
+            : D.mode === "incomplete"
+              ? "Advisory coverage is incomplete."
+              : "Offline review. Known advisories were not checked.",
+      );
+      const panels = { findings: "Findings", packages: "Packages" };
+      if (D.compared) {
+        panels.changes = "Changes";
+        panels.absent = "No longer seen";
+      }
+      let view = "findings",
+        selected = null,
+        limit = 80;
+      for (const [id, label] of Object.entries(panels)) {
+        const tab = el("button", "tab", label);
+        tab.append(el("span", "badge", D[id].length));
+        tab.id = "tab-" + id;
+        tab.onclick = () => {
+          view = id;
+          reset();
+        };
+        $("tabs").append(tab);
+      }
+      for (const v of [
+        ...new Set([...D.packages, ...D.changes, ...D.absent].map((p) => p.ecosystem)),
+      ].sort())
+        $("eco").add(new Option(v, v));
+      function reset() {
+        for (const id of ["query", "level", "eco", "state"]) $(id).value = "";
+        filter();
+      }
+      function filter() {
+        selected = null;
+        limit = 80;
+        draw();
+      }
+      function badge(p) {
+        const name = p.level || p.kind || p.scope;
+        const node = el("span", "pill " + (p.level || ""), name);
+        if (p.level) node.prepend(el("i", "dot"));
+        return node;
+      }
+      function loc(p) {
+        return p.source + (p.line ? ":" + p.line : "");
+      }
+      function delta(p) {
+        return (p.old || "—") + " → " + (p.new || "—");
+      }
+      function show(p) {
+        const box = $("details");
+        box.replaceChildren();
+        if (!p) {
+          box.append(
+            el("h3", "", "Review details"),
+            el("p", "", "Select an entry to inspect its source and context."),
+          );
+          return;
+        }
+        const top = el("div", "sectionTitle");
+        top.append(badge(p), el("span", "mini", p.advisory || p.rule || p.ecosystem));
+        box.append(
+          top,
+          el("h2", "", p.name),
+          el("span", "meta", p.ecosystem + "  ·  " + (p.version || p.spec || p.kind || "No exact version")),
+          el("hr"),
+        );
+        if (p.title) {
+          box.append(el("h3", "", p.title), el("p", "", p.detail));
+        }
+        const pair = (label, value) => {
+          if (value) {
+            let row = el("div", "key");
+            row.append(el("span", "", label), el("b", "", value));
+            box.append(row);
+          }
+        };
+        if (p.kind) {
+          pair("Previous", p.old || "—");
+          pair("Current", p.new || "—");
+        }
+        pair("Source", loc(p));
+        pair("Constraint", p.spec);
+        if (p.slot && p.ecosystem === "npm") pair("Lock entry", p.slot);
+        if (p.aliases?.length) pair("Also known as", p.aliases.join(", "));
+        if (p.state && D.compared && view === "findings") pair("Status", p.state);
+        if (p.chain && p.chain.length > 1) {
+          box.append(el("hr"), el("h3", "", "Dependency path"), el("p", "path", p.chain.join(" → ")));
+        }
+        if (p.action && view !== "absent") {
+          let next = el("div", "next"),
+            h = el("h3", "", " Recommended action");
+          h.prepend(icon("m4 12 5 5L20 6"));
+          next.append(h, el("p", "", p.action));
+          box.append(next);
+        }
+        if (view === "absent")
+          box.append(
+            el(
+              "p",
+              "next",
+              "This finding was seen only in the base. Check for removed or renamed files before treating it as resolved.",
+            ),
+          );
+        if (p.url && /^https:\/\/osv\.dev\/vulnerability\/[\w.-]+$/.test(p.url)) {
+          const link = el("a", "", "View OSV advisory ↗");
+          link.href = p.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          box.append(link);
+        }
+      }
+      function draw() {
+        const finding = ["findings", "absent"].includes(view);
+        for (const id of Object.keys(panels)) {
+          const b = $("tab-" + id);
+          b.classList.toggle("active", view === id);
+          b.setAttribute("aria-pressed", view === id);
+        }
+        $("level").hidden = !finding;
+        $("state").hidden = !D.compared || view !== "findings";
+        const q = $("query").value.trim().toLowerCase(),
+          eco = $("eco").value,
+          lv = $("level").value,
+          state = $("state").value;
+        const rows = D[view].filter(
+          (p) =>
+            (!eco || p.ecosystem === eco) &&
+            (!lv || p.level === lv) &&
+            (!state || p.state === state) &&
+            [p.name, p.source, p.version, p.title, p.rule, p.advisory, p.aliases, p.slot, p.new, p.old]
+              .join(" ")
+              .toLowerCase()
+              .includes(q),
+        );
+        const cols = [
+          "Package",
+          finding ? "Finding" : view === "changes" ? "Version change" : "Source",
+          finding ? "Priority" : view === "changes" ? "Change" : "Scope",
+          "",
+        ];
+        $("columns").replaceChildren(...cols.map((c) => el("span", "", c)));
+        if (!rows.includes(selected)) selected = rows[0];
+        show(selected);
+        $("rows").replaceChildren();
+        for (const p of rows.slice(0, limit)) {
+          const r = el("button", "item");
+          r.setAttribute("aria-pressed", p === selected);
+          const first = el("span"),
+            sub = el("span", "meta", p.ecosystem);
+          if (p.version) sub.append(el("span", "mono", p.version));
+          first.append(el("span", "name", p.name), sub);
+          const mid = el("span", "", finding ? p.title : view === "changes" ? delta(p) : loc(p));
+          if (finding)
+            mid.append(
+              el(
+                "span",
+                "meta",
+                view === "absent"
+                  ? "Base only"
+                  : D.compared
+                    ? p.state === "new"
+                      ? "New"
+                      : "Existing"
+                    : p.rule,
+              ),
+            );
+          if (p.kind) mid.append(el("span", "meta", p.source));
+          r.append(first, mid, badge(p), icon("m9 6 6 6-6 6"));
+          r.onclick = () => {
+            selected = p;
+            for (const b of document.querySelectorAll(".item")) b.setAttribute("aria-pressed", b === r);
+            show(p);
+            if (matchMedia("(max-width:910px)").matches) $("details").scrollIntoView({ block: "start" });
+          };
+          $("rows").append(r);
+        }
+        if (!rows.length) {
+          let box = el(
+            "div",
+            "empty",
+            D[view].length ? "No matching entries." : "No entries in this view.",
+          );
+          if (D[view].length) {
+            const btn = el("button", "", "Clear filters");
+            btn.onclick = reset;
+            box.append(btn);
+          }
+          $("rows").append(box);
+        }
+        text(
+          "count",
+          "Showing " +
+            Math.min(rows.length, limit) +
+            " of " +
+            rows.length +
+            " " +
+            (view === "absent" ? "previous findings" : panels[view].toLowerCase()),
+        );
+        if (rows.length > limit) {
+          const btn = el("button", "", "Show more");
+          btn.onclick = () => {
+            limit += 80;
+            draw();
+          };
+          $("count").append("  ", btn);
+        }
+      }
+      for (const id of ["query", "eco", "level", "state"]) $(id).addEventListener("input", filter);
+      if (D.notes.length) {
+        let d = el("details"),
+          ul = el("ul");
+        d.append(el("summary", "", D.notes.length + " coverage notes"));
+        D.notes.forEach((n) => ul.append(el("li", "", n)));
+        d.append(ul);
+        $("notes").append(d);
+      }
+      $("export").onclick = () => {
+        const u = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: "application/json" }));
+        let a = el("a");
+        a.href = u;
+        a.download = "dependency-review.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(u), 2000);
+      };
+      draw();
+    </script>
+  </body>
+</html>

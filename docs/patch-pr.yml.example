@@ -1,0 +1,39 @@
+name: Propose Python pin fixes
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  propose:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Prepare a patch and open a draft for human review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch_file="$RUNNER_TEMP/review.patch"
+          python -I -S tools/depdoctor.pyz scan . --osv --fail-on none --patch "$patch_file"
+          if ! test -s "$patch_file"; then
+            echo "No eligible Python pin updates."
+            exit 0
+          fi
+          git apply --check "$patch_file"
+          branch="depdoctor/run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git apply --index "$patch_file"
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Review advisory-related Python pin updates"
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --draft --head "$branch" --base "$GITHUB_REF_NAME" \
+             --title "Review Python dependency updates" \
+             --body "Check the proposed pins, regenerate related lockfiles and run application tests before merging. OSV was queried for each proposed version. Compatibility has not been established."

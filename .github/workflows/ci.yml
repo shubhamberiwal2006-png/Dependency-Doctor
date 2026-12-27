@@ -1,0 +1,35 @@
+name: Test Dependency Doctor
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install source package
+        run: python -m pip install .
+      - name: Run unit tests and exercise installed CLI
+        run: |
+          python -m unittest discover -s tests -v
+          depdoctor demo --json "$RUNNER_TEMP/demo.json" --html "$RUNNER_TEMP/demo.html"
+          depdoctor scan . --fail-on high
+      - name: Check standalone launcher without site packages
+        run: |
+          python tools/build_portable.py
+          python -I -S depdoctor.pyz demo --quiet --patch "$RUNNER_TEMP/demo.patch"

@@ -1,0 +1,32 @@
+name: Dependency review
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: previous
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: proposed
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Review new findings with the base branch's trusted tool
+        shell: bash
+        run: |
+          result=0
+          python -I -S previous/tools/depdoctor.pyz scan proposed --base previous \
+            --new-only --fail-on high --markdown "$RUNNER_TEMP/deps.md" || result=$?
+          if test -f "$RUNNER_TEMP/deps.md"; then
+            cat "$RUNNER_TEMP/deps.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$result"
