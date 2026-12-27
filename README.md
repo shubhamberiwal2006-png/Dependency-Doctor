@@ -1,5 +1,7 @@
 # Dependency Doctor
 
+**Live dashboard:** [Open Dependency Doctor](https://dependencydoctor.onrender.com) — explore the demo or open your own report JSON locally.
+
 Review changes to Python and npm dependencies before merging a pull request.
 
 Compare two project folders and see which findings are new, how a nested package reached the lockfile, and what to review next. The interactive report is a single offline HTML file. No server, account, extension or API key is required.
